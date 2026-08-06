@@ -31,9 +31,6 @@ export async function saveCompanyAction(
 
   const companyValues = {
     name: value.name,
-    slug: membership?.company_id
-      ? undefined
-      : `${slugify(value.name)}-${profile.userId.slice(0, 6)}`,
     tagline: value.tagline || null,
     description: value.description,
     industry: value.industry,
@@ -53,7 +50,11 @@ export async function saveCompanyAction(
         .single()
     : await supabase
         .from("companies")
-        .insert({ ...companyValues, created_by: profile.userId })
+        .insert({
+          ...companyValues,
+          created_by: profile.userId,
+          slug: `${slugify(value.name)}-${profile.userId.slice(0, 6)}`,
+        })
         .select("id")
         .single();
 

@@ -17,7 +17,7 @@ export default async function EmployerApplicantsPage({
   const stage = applicationStages.includes(
     query.stage as (typeof applicationStages)[number],
   )
-    ? query.stage
+    ? (query.stage as (typeof applicationStages)[number])
     : undefined;
   const { job, applications } = await getEmployerApplicants(jobId, stage);
   return (

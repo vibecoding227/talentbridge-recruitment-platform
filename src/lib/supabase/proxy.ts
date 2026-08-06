@@ -3,6 +3,7 @@ import { type NextRequest, NextResponse } from "next/server";
 
 import { getSupabasePublicEnv, hasSupabasePublicEnv } from "@/lib/env";
 import { safeRedirectPath } from "@/lib/auth/safe-redirect";
+import type { Database } from "@/lib/supabase/database.types";
 
 const protectedPrefixes = ["/candidate", "/employer", "/admin"];
 const authPaths = ["/sign-in", "/sign-up"];
@@ -12,7 +13,7 @@ export async function updateSession(request: NextRequest) {
 
   let response = NextResponse.next({ request });
   const { url, publishableKey } = getSupabasePublicEnv();
-  const supabase = createServerClient(url, publishableKey, {
+  const supabase = createServerClient<Database>(url, publishableKey, {
     cookies: {
       getAll: () => request.cookies.getAll(),
       setAll(cookiesToSet) {

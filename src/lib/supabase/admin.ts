@@ -1,6 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 
 import { getSupabasePublicEnv } from "@/lib/env";
+import type { Database } from "@/lib/supabase/database.types";
 
 export function createAdminClient() {
   const { url } = getSupabasePublicEnv();
@@ -8,7 +9,7 @@ export function createAdminClient() {
   if (!secretKey)
     throw new Error("TalentBridge server administration is not configured.");
 
-  return createClient(url, secretKey, {
+  return createClient<Database>(url, secretKey, {
     auth: { autoRefreshToken: false, persistSession: false },
   });
 }

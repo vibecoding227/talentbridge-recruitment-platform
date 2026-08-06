@@ -212,7 +212,7 @@ export async function changeApplicationStageAction(
   const { error } = await supabase.rpc("change_application_stage", {
     p_application_id: applicationId,
     p_stage: stage,
-    p_note: note?.trim() || null,
+    p_note: note?.trim() || undefined,
   });
   if (error)
     return {

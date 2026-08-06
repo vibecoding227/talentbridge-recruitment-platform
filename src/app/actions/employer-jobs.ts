@@ -47,7 +47,9 @@ export async function saveJobAction(input: unknown): Promise<JobActionResult> {
     }),
   );
   const { data, error } = await supabase.rpc("save_employer_job", {
-    p_job_id: value.id ?? null,
+    // Postgres accepts NULL here to distinguish create from update; generated
+    // RPC types do not currently express nullable function arguments.
+    p_job_id: value.id ?? (null as unknown as string),
     p_company_id: membership.company_id,
     p_job: {
       slug,
@@ -96,9 +98,10 @@ export async function changeJobStatusAction(
   )
     return { ok: false, message: "Invalid job status request." };
   const supabase = await createClient();
+  const nextStatus = String(status) as "published" | "paused" | "closed";
   const { error } = await supabase.rpc("change_job_status", {
     p_job_id: jobId,
-    p_status: status,
+    p_status: nextStatus,
   });
   if (error)
     return { ok: false, message: "That status change is not permitted." };

@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 
 import { requireRole } from "@/lib/auth/dal";
+import type { ApplicationStage } from "@/lib/applications/schemas";
 import { createClient } from "@/lib/supabase/server";
 
 export type ScreeningQuestion = {
@@ -129,7 +130,10 @@ export async function getCandidateApplication(applicationId: string) {
   return data;
 }
 
-export async function getEmployerApplicants(jobId: string, stage?: string) {
+export async function getEmployerApplicants(
+  jobId: string,
+  stage?: ApplicationStage,
+) {
   await requireRole("employer");
   const supabase = await createClient();
   const { data: job } = await supabase

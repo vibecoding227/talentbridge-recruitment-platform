@@ -4,9 +4,21 @@ test("protected candidate and employer routes redirect safely", async ({
   page,
 }) => {
   await page.goto("/candidate/dashboard");
-  await expect(page).toHaveURL(/\/sign-in\?next=\/candidate\/dashboard/);
+  await expect(page).toHaveURL((url) =>
+    Boolean(
+      url.pathname === "/sign-in" &&
+      url.searchParams.get("next") === "/candidate/dashboard",
+    ),
+  );
   await page.goto("/employer/jobs");
-  await expect(page).toHaveURL(/\/sign-in\?next=\/employer\/(jobs|dashboard)/);
+  await expect(page).toHaveURL((url) =>
+    Boolean(
+      url.pathname === "/sign-in" &&
+      ["/employer/jobs", "/employer/dashboard"].includes(
+        url.searchParams.get("next") ?? "",
+      ),
+    ),
+  );
 });
 
 test("sign-up exposes only candidate and employer roles", async ({ page }) => {

@@ -49,21 +49,21 @@ export async function searchJobs(filters: JobFilters) {
   try {
     const supabase = await createClient();
     const { data, error } = await supabase.rpc("search_jobs", {
-      p_query: filters.q ?? null,
-      p_location: filters.location ?? null,
-      p_work_modes: filters.workModes.length ? filters.workModes : null,
+      p_query: filters.q,
+      p_location: filters.location,
+      p_work_modes: filters.workModes.length ? filters.workModes : undefined,
       p_employment_types: filters.employmentTypes.length
         ? filters.employmentTypes
-        : null,
-      p_salary_min: filters.salaryMin ?? null,
-      p_currency: filters.currency ?? null,
+        : undefined,
+      p_salary_min: filters.salaryMin,
+      p_currency: filters.currency,
       p_experience_levels: filters.experienceLevels.length
         ? filters.experienceLevels
-        : null,
-      p_industries: filters.industries.length ? filters.industries : null,
-      p_skill_slugs: filters.skills.length ? filters.skills : null,
-      p_posted_within_days: filters.postedWithin ?? null,
-      p_company_slug: filters.company ?? null,
+        : undefined,
+      p_industries: filters.industries.length ? filters.industries : undefined,
+      p_skill_slugs: filters.skills.length ? filters.skills : undefined,
+      p_posted_within_days: filters.postedWithin,
+      p_company_slug: filters.company,
       p_sort: filters.sort,
       p_page: filters.page,
       p_page_size: 12,
