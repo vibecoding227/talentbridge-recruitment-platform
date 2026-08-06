@@ -20,6 +20,9 @@ export default async function CandidateApplicationPage({
     company: { name: string };
   };
   const document = application.document as unknown as { original_name: string };
+  const conversation = application.conversation as unknown as {
+    id: string;
+  } | null;
   const history = [
     ...((application.application_status_history as Array<
       Record<string, unknown>
@@ -49,6 +52,14 @@ export default async function CandidateApplicationPage({
           >
             View job
           </Link>
+          {conversation ? (
+            <Link
+              className={cn(buttonVariants())}
+              href={`/candidate/messages/${conversation.id}`}
+            >
+              Message employer
+            </Link>
+          ) : null}
         </div>
       </div>
       <div className="grid gap-6 lg:grid-cols-[1fr_340px]">

@@ -20,6 +20,9 @@ export default async function EmployerApplicationPage({
   const document = application.document as unknown as {
     original_name: string;
   } | null;
+  const conversation = application.conversation as unknown as {
+    id: string;
+  } | null;
   const snapshot = application.shared_profile_snapshot as {
     identity?: Record<string, unknown>;
     professional?: Record<string, unknown>;
@@ -56,6 +59,14 @@ export default async function EmployerApplicationPage({
         >
           Back to pipeline
         </Link>
+        {conversation ? (
+          <Link
+            className={cn(buttonVariants())}
+            href={`/employer/messages/${conversation.id}`}
+          >
+            Message candidate
+          </Link>
+        ) : null}
       </div>
       <div className="grid gap-6 xl:grid-cols-[1fr_360px]">
         <div className="space-y-6">

@@ -120,7 +120,7 @@ export async function getCandidateApplication(applicationId: string) {
   const { data } = await supabase
     .from("applications")
     .select(
-      "*, job:jobs(title, slug, company:companies(name)), document:uploaded_documents(original_name), application_status_history(*)",
+      "*, job:jobs(title, slug, company:companies(name)), document:uploaded_documents(original_name), conversation:conversations(id), application_status_history(*)",
     )
     .eq("id", applicationId)
     .eq("candidate_id", profile.userId)
@@ -154,7 +154,7 @@ export async function getEmployerApplication(applicationId: string) {
   const { data } = await supabase
     .from("applications")
     .select(
-      "*, job:jobs(id, title, company_id), document:uploaded_documents(id, original_name), application_status_history(*), employer_notes(*)",
+      "*, job:jobs(id, title, company_id), document:uploaded_documents(id, original_name), conversation:conversations(id), application_status_history(*), employer_notes(*)",
     )
     .eq("id", applicationId)
     .single();

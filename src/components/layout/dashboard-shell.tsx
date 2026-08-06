@@ -1,4 +1,5 @@
 import {
+  BarChart3,
   Bell,
   Bookmark,
   BriefcaseBusiness,
@@ -19,10 +20,12 @@ import type { AccountRole } from "@/lib/auth/dal";
 export function DashboardShell({
   role,
   fullName,
+  unreadCounts = { messages: 0, notifications: 0 },
   children,
 }: {
   role: AccountRole | "admin";
   fullName: string;
+  unreadCounts?: { messages: number; notifications: number };
   children: ReactNode;
 }) {
   const root = `/${role}`;
@@ -43,6 +46,7 @@ export function DashboardShell({
             [LayoutDashboard, "Overview", `${root}/dashboard`],
             [BriefcaseBusiness, "Jobs", `${root}/jobs`],
             [UserRound, "Company", `${root}/company`],
+            [BarChart3, "Analytics", `${root}/analytics`],
             [MessageSquare, "Messages", `${root}/messages`],
             [Bell, "Notifications", `${root}/notifications`],
             [Settings, "Settings", `${root}/settings`],
@@ -71,6 +75,17 @@ export function DashboardShell({
             >
               <Icon aria-hidden="true" className="size-4" />
               <span>{label as string}</span>
+              {((href as string).endsWith("/messages")
+                ? unreadCounts.messages
+                : (href as string).endsWith("/notifications")
+                  ? unreadCounts.notifications
+                  : 0) > 0 ? (
+                <span className="ml-auto grid min-w-5 place-items-center rounded-full bg-teal-800 px-1.5 py-0.5 text-[10px] font-bold text-white">
+                  {(href as string).endsWith("/messages")
+                    ? unreadCounts.messages
+                    : unreadCounts.notifications}
+                </span>
+              ) : null}
             </Link>
           ))}
         </nav>
