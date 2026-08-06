@@ -1,6 +1,8 @@
 import {
   Bell,
+  Bookmark,
   BriefcaseBusiness,
+  FileText,
   LayoutDashboard,
   MessageSquare,
   Settings,
@@ -29,6 +31,8 @@ export function DashboardShell({
       ? [
           [LayoutDashboard, "Overview", `${root}/dashboard`],
           [UserRound, "Profile", `${root}/profile`],
+          [FileText, "CV", `${root}/cv`],
+          [Bookmark, "Saved jobs", `${root}/saved-jobs`],
           [BriefcaseBusiness, "Applications", `${root}/applications`],
           [MessageSquare, "Messages", `${root}/messages`],
           [Bell, "Notifications", `${root}/notifications`],

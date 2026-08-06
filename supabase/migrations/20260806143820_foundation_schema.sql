@@ -167,7 +167,7 @@ create table public.jobs (
     setweight(to_tsvector('simple', coalesce(description, '')), 'C') ||
     setweight(to_tsvector('simple', coalesce(city, '') || ' ' || coalesce(country_code, '')), 'B')
   ) stored,
-  unique (company_id, slug),
+  unique (slug),
   check (salary_max is null or salary_min is null or salary_max >= salary_min)
 );
 create index jobs_public_listing_idx on public.jobs(status, moderation_status, published_at desc);
