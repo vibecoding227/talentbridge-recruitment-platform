@@ -124,6 +124,15 @@ insert into public.jobs (
     array['Develop workforce analysis', 'Define responsible metrics', 'Partner with product teams'],
     array['Strong data analysis', 'Clear stakeholder communication', 'Interest in responsible people analytics'],
     'Copenhagen', 'DK', 'on_site', 'full_time', 'mid', 'People Technology', 56000, 70000, 'EUR', 'published', 'approved', now() - interval '10 days'
+  ),
+  (
+    '30000000-0000-4000-8000-000000000007', '20000000-0000-4000-8000-000000000001', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+    'platform-engineer-pending', 'Platform Engineer',
+    'Improve the foundations behind a dependable European collaboration platform.',
+    'This fictional role is intentionally pending review so the read-only administrator demonstration has a realistic moderation queue without exposing unapproved content in the public marketplace.',
+    array['Improve delivery foundations', 'Partner with product engineering', 'Strengthen observability'],
+    array['Production platform experience', 'Clear systems thinking', 'Pragmatic security judgement'],
+    'Amsterdam', 'NL', 'hybrid', 'full_time', 'senior', 'Software', 80000, 98000, 'EUR', 'published', 'pending_review', now()
   )
 on conflict (id) do update set
   title = excluded.title, summary = excluded.summary, description = excluded.description,
@@ -145,3 +154,15 @@ insert into public.job_skills (job_id, skill_id, requirement_type) values
   ('30000000-0000-4000-8000-000000000006', '10000000-0000-4000-8000-000000000008', 'required'),
   ('30000000-0000-4000-8000-000000000006', '10000000-0000-4000-8000-000000000007', 'preferred')
 on conflict (job_id, skill_id) do update set requirement_type = excluded.requirement_type;
+
+insert into public.reports(id, reporter_id, target_type, target_id, reason, details, status)
+values (
+  '40000000-0000-4000-8000-000000000001',
+  'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+  'job',
+  '30000000-0000-4000-8000-000000000007',
+  'Review requested',
+  'Fictional seeded report for the read-only administrator demonstration.',
+  'open'
+)
+on conflict (id) do update set reason = excluded.reason, details = excluded.details, status = excluded.status;

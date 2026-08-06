@@ -1,8 +1,5 @@
 begin;
 
-alter table public.companies
-  add constraint companies_one_created_company_per_employer unique (created_by);
-
 create function private.attach_company_owner()
 returns trigger
 language plpgsql

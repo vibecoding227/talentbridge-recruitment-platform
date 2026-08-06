@@ -51,3 +51,16 @@ export async function requireRole(role: AccountRole) {
     redirect(`/${profile.accountRole}/dashboard`);
   return profile;
 }
+
+export const requireAdmin = cache(async () => {
+  const profile = await getCurrentProfile();
+  if (!profile) redirect("/sign-in?next=/admin/dashboard");
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("is_current_user_admin");
+  if (error || data !== true) redirect(`/${profile.accountRole}/dashboard`);
+  return {
+    userId: profile.userId,
+    fullName: profile.fullName,
+    isDemo: profile.isDemo,
+  };
+});

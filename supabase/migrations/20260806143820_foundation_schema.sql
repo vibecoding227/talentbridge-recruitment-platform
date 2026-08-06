@@ -429,6 +429,7 @@ as $$
     from public.applications a
     join public.jobs j on j.id = a.job_id
     where a.candidate_id = target_candidate_id
+      and a.current_stage <> 'withdrawn'
       and private.is_company_owner(j.company_id)
   );
 $$;
@@ -583,7 +584,9 @@ using (
   owner_id = (select auth.uid()) or exists (
     select 1 from public.applications a
     join public.jobs j on j.id = a.job_id
-    where a.cv_document_id = id and a.current_stage <> 'withdrawn' and private.is_company_owner(j.company_id)
+    where a.cv_document_id = uploaded_documents.id
+      and a.current_stage <> 'withdrawn'
+      and private.is_company_owner(j.company_id)
   )
 );
 create policy uploaded_documents_insert_own on public.uploaded_documents for insert to authenticated
@@ -591,7 +594,14 @@ with check (owner_id = (select auth.uid()) and split_part(storage_path, '/', 1) 
 create policy uploaded_documents_update_own on public.uploaded_documents for update to authenticated
 using (owner_id = (select auth.uid())) with check (owner_id = (select auth.uid()));
 create policy uploaded_documents_delete_own_unreferenced on public.uploaded_documents for delete to authenticated
-using (owner_id = (select auth.uid()) and not exists (select 1 from public.applications a where a.cv_document_id = id and a.current_stage <> 'withdrawn'));
+using (
+  owner_id = (select auth.uid())
+  and not exists (
+    select 1 from public.applications a
+    where a.cv_document_id = uploaded_documents.id
+      and a.current_stage <> 'withdrawn'
+  )
+);
 
 create policy applications_select_authorised on public.applications for select to authenticated
 using (candidate_id = (select auth.uid()) or private.can_view_application(id));
@@ -600,21 +610,71 @@ with check (
   candidate_id = (select auth.uid())
   and current_stage = 'submitted'
   and exists (select 1 from public.uploaded_documents d where d.id = cv_document_id and d.owner_id = (select auth.uid()))
-  and exists (select 1 from public.jobs j where j.id = job_id and j.status = 'published' and j.moderation_status = 'approved')
+  and exists (
+    select 1 from public.jobs j
+    where j.id = job_id
+      and j.status = 'published'
+      and j.moderation_status = 'approved'
+      and (j.closes_at is null or j.closes_at > now())
+  )
 );
 
 create policy application_history_select_authorised on public.application_status_history for select to authenticated
 using (private.can_view_application(application_id));
 
 create policy employer_notes_select_owner on public.employer_notes for select to authenticated
-using (private.is_company_owner(company_id) and private.can_view_application(application_id));
+using (
+  private.is_company_owner(company_id)
+  and exists (
+    select 1 from public.applications a
+    join public.jobs j on j.id = a.job_id
+    where a.id = employer_notes.application_id
+      and j.company_id = employer_notes.company_id
+  )
+);
 create policy employer_notes_insert_owner on public.employer_notes for insert to authenticated
-with check (author_id = (select auth.uid()) and private.is_company_owner(company_id) and private.can_view_application(application_id));
+with check (
+  author_id = (select auth.uid())
+  and private.is_company_owner(company_id)
+  and exists (
+    select 1 from public.applications a
+    join public.jobs j on j.id = a.job_id
+    where a.id = employer_notes.application_id
+      and j.company_id = employer_notes.company_id
+  )
+);
 create policy employer_notes_update_owner on public.employer_notes for update to authenticated
-using (author_id = (select auth.uid()) and private.is_company_owner(company_id))
-with check (author_id = (select auth.uid()) and private.is_company_owner(company_id));
+using (
+  author_id = (select auth.uid())
+  and private.is_company_owner(company_id)
+  and exists (
+    select 1 from public.applications a
+    join public.jobs j on j.id = a.job_id
+    where a.id = employer_notes.application_id
+      and j.company_id = employer_notes.company_id
+  )
+)
+with check (
+  author_id = (select auth.uid())
+  and private.is_company_owner(company_id)
+  and exists (
+    select 1 from public.applications a
+    join public.jobs j on j.id = a.job_id
+    where a.id = employer_notes.application_id
+      and j.company_id = employer_notes.company_id
+  )
+);
 create policy employer_notes_delete_owner on public.employer_notes for delete to authenticated
-using (author_id = (select auth.uid()) and private.is_company_owner(company_id));
+using (
+  author_id = (select auth.uid())
+  and private.is_company_owner(company_id)
+  and exists (
+    select 1 from public.applications a
+    join public.jobs j on j.id = a.job_id
+    where a.id = employer_notes.application_id
+      and j.company_id = employer_notes.company_id
+  )
+);
 
 create policy conversations_select_participant on public.conversations for select to authenticated
 using (private.is_conversation_participant(id));
@@ -661,7 +721,16 @@ using (
   )
 );
 create policy candidate_cvs_delete_own on storage.objects for delete to authenticated
-using (bucket_id = 'candidate-cvs' and owner_id = (select auth.uid())::text);
+using (
+  bucket_id = 'candidate-cvs'
+  and owner_id = (select auth.uid())::text
+  and not exists (
+    select 1
+    from public.uploaded_documents d
+    join public.applications a on a.cv_document_id = d.id
+    where d.storage_path = name and a.current_stage <> 'withdrawn'
+  )
+);
 create policy company_assets_insert_owner on storage.objects for insert to authenticated
 with check (bucket_id = 'company-assets' and private.is_company_owner(((storage.foldername(name))[1])::uuid));
 create policy company_assets_update_owner on storage.objects for update to authenticated

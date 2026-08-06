@@ -42,7 +42,9 @@ export async function submitApplicationAction(
   ] = await Promise.all([
     supabase
       .from("jobs")
-      .select("id, title, status, moderation_status, screening_questions")
+      .select(
+        "id, title, status, moderation_status, closes_at, screening_questions",
+      )
       .eq("id", value.jobId)
       .single(),
     supabase
@@ -93,7 +95,8 @@ export async function submitApplicationAction(
   if (
     !job ||
     job.status !== "published" ||
-    job.moderation_status !== "approved"
+    job.moderation_status !== "approved" ||
+    (job.closes_at && new Date(job.closes_at).getTime() <= Date.now())
   )
     return {
       ok: false,

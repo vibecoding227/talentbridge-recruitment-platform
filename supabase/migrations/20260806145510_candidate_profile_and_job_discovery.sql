@@ -182,6 +182,7 @@ as $$
     where
       j.status = 'published'
       and j.moderation_status = 'approved'
+      and (j.closes_at is null or j.closes_at > now())
       and c.is_public
       and (
         nullif(btrim(p_query), '') is null
