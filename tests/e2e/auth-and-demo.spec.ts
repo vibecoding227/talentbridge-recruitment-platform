@@ -48,9 +48,11 @@ test.describe("configured demo journeys", () => {
     await page.goto("/demo");
     await page.getByRole("button", { name: /Explore as candidate/i }).click();
     await expect(page).toHaveURL(/\/candidate\/dashboard/);
-    await expect(page.getByRole("link", { name: "Profile" })).toBeVisible();
     await expect(
-      page.getByRole("link", { name: "Applications" }),
+      page.getByRole("link", { name: "Profile", exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "Applications", exact: true }),
     ).toBeVisible();
   });
 
@@ -58,7 +60,7 @@ test.describe("configured demo journeys", () => {
     await page.goto("/demo");
     await page.getByRole("button", { name: /Explore as employer/i }).click();
     await expect(page).toHaveURL(/\/employer\/dashboard/);
-    await page.getByRole("link", { name: "Jobs" }).click();
+    await page.getByRole("link", { name: "Jobs", exact: true }).click();
     await expect(
       page.getByRole("heading", { name: "Opportunities" }),
     ).toBeVisible();
