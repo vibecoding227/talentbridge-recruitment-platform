@@ -68,6 +68,14 @@ export default async function EmployerJobsPage() {
                   >
                     <Pencil className="size-3.5" /> Edit
                   </Link>
+                  <Link
+                    className={cn(
+                      buttonVariants({ variant: "secondary", size: "sm" }),
+                    )}
+                    href={`/employer/jobs/${job.id}/applicants`}
+                  >
+                    Applicants
+                  </Link>
                   {job.status === "draft" || job.status === "paused" ? (
                     <JobStatusButton
                       jobId={job.id as string}
