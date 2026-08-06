@@ -1,18 +1,17 @@
+import { CompanyForm } from "@/components/employer/company-form";
 import { PageHeading } from "@/components/layout/page-heading";
-import { PlaceholderPanel } from "@/components/layout/placeholder-panel";
+import { getCompanyFormData } from "@/lib/employer/queries";
 
-export default function EmployerOnboardingPage() {
+export default async function EmployerOnboardingPage() {
+  const { company, values } = await getCompanyFormData();
   return (
     <>
       <PageHeading
         eyebrow="Getting started"
         title="Introduce your company"
-        description="Set up one owner-led company workspace before publishing opportunities."
+        description="Create the single owner-led workspace used to publish roles and review candidates."
       />
-      <PlaceholderPanel title="Company onboarding">
-        Your employer role is secured. Company onboarding is implemented in
-        Milestone 3.
-      </PlaceholderPanel>
+      <CompanyForm defaultValues={values} exists={Boolean(company)} />
     </>
   );
 }
